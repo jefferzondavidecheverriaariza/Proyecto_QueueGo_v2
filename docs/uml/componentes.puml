@@ -1,0 +1,40 @@
+@startuml componentes
+title QueueGo - Diagrama de componentes
+
+package "App Flutter (Android)" {
+  [Screens / Widgets] as UI
+  [Fachadas\n(QueueGo, Courier, Business, Central)] as Facades
+  [Patrones\n(Strategy, Factory, Adapter, Observer)] as Patterns
+  [Repositorios\n(abstracciones + Supabase)] as Repos
+  [Servicios\n(GPS, permisos, imágenes, mapas)] as Services
+  [ServiceLocator (DI)] as DI
+}
+
+cloud "Supabase" {
+  [Auth] as Auth
+  database "PostgreSQL\n(tablas + RLS)" as PG
+  [Funciones RPC\nSECURITY DEFINER] as RPC
+  [Storage\n(avatars, logos, QR, evidencias)] as Storage
+}
+
+cloud "Servicios externos" {
+  [Google OAuth] as Google
+  [OpenStreetMap (teselas)] as OSM
+  [Google Maps (navegación externa)] as GMaps
+}
+
+UI --> Facades
+Facades --> Patterns
+Facades --> Repos
+Facades --> Services
+DI ..> Facades : inyecta
+DI ..> Repos : elige implementaciones
+Repos --> Auth
+Repos --> PG
+Repos --> RPC
+Repos --> Storage
+RPC --> PG
+Auth --> Google
+UI --> OSM : mapa
+Services --> GMaps : abrir navegación
+@enduml

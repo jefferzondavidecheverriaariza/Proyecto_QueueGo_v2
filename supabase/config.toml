@@ -1,0 +1,4 @@
+project_id = "queuego"
+
+[functions.invite-courier]
+verify_jwt = true

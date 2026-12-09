@@ -1,0 +1,44 @@
+@startuml secuencia_servicio
+title QueueGo - Solicitud, asignación automática y entrega
+
+actor Cliente
+participant "RequestServiceScreen" as UI
+participant QueueGoFacade as F
+participant "PricingStrategy" as S
+participant "Supabase\n(RPC + RLS)" as DB
+actor Repartidor
+participant CourierFacade as CF
+
+Cliente -> UI : completa direcciones y método de pago
+UI -> F : quote(service, pickup, delivery)
+F -> S : calculate()
+S --> F : PriceQuote (vista previa)
+F --> UI : distancia, tiempo, valor estimado
+Cliente -> UI : confirma el resumen
+UI -> F : submitServiceRequest(...)
+F -> DB : rpc create_service_request
+DB --> F : solicitud (precio final del servidor)\n+ código de entrega generado por trigger
+F -> DB : registra método de pago
+F -> DB : rpc auto_assign_service_request
+note right of DB
+  Criterios: repartidor aprobado, disponible,
+  GPS reciente, pase pagado, máx. 2 activos,
+  menos servicios y menor distancia
+end note
+DB --> F : repartidor asignado (notificación por trigger)
+
+Repartidor -> CF : courier_my_services
+CF -> DB : rpc courier_my_services
+Repartidor -> CF : aceptar / en camino / recogido / en entrega
+CF -> DB : rpc courier_accept_service / courier_advance_service
+DB --> Cliente : estado actualizado (Observer + notificaciones)
+
+Repartidor -> Cliente : solicita el código de entrega
+Cliente --> Repartidor : informa el código (visible en seguimiento)
+Repartidor -> CF : confirmDelivery(código, fotografía)
+CF -> DB : sube foto a Storage (delivery-evidence)
+CF -> DB : rpc courier_confirm_delivery
+DB -> DB : valida código (máx. 5 intentos),\nguarda evidencia, estado = completado
+DB --> CF : ok
+CF --> Repartidor : servicio completado
+@enduml

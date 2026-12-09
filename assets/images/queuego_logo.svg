@@ -1,0 +1,61 @@
+﻿<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7B5CFF"/>
+      <stop offset="100%" stop-color="#4D35C8"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="120" fill="url(#g)"/>
+
+  <path
+    d="M256 92
+       C169 92 99 154 99 231
+       C99 300 157 357 229 367
+       L211 414
+       L256 383
+       L301 414
+       L283 367
+       C355 357 413 300 413 231
+       C413 154 343 92 256 92Z"
+    fill="white"
+    opacity="0.98"/>
+
+  <path
+    d="M185 218
+       C185 183 216 154 256 154
+       C296 154 327 183 327 218
+       C327 253 296 282 256 282
+       C216 282 185 253 185 218Z"
+    fill="url(#g)"/>
+
+  <circle cx="229" cy="218" r="9" fill="white"/>
+  <circle cx="283" cy="218" r="9" fill="white"/>
+
+  <path
+    d="M218 247
+       C230 258 244 263 256 263
+       C268 263 282 258 294 247"
+    fill="none"
+    stroke="white"
+    stroke-width="9"
+    stroke-linecap="round"/>
+
+  <path
+    d="M150 316
+       C122 334 106 358 98 389"
+    fill="none"
+    stroke="white"
+    stroke-width="10"
+    stroke-linecap="round"
+    opacity="0.9"/>
+
+  <path
+    d="M362 316
+       C390 334 406 358 414 389"
+    fill="none"
+    stroke="white"
+    stroke-width="10"
+    stroke-linecap="round"
+    opacity="0.9"/>
+</svg>

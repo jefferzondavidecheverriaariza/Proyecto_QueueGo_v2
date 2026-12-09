@@ -1,0 +1,37 @@
+@startuml despliegue
+title QueueGo - Diagrama de despliegue
+
+node "Teléfono Android" {
+  artifact "app-release.apk\n(R8 / minificado)" as APK
+  component "Permisos: ubicación, cámara" as Perm
+}
+
+node "Supabase Cloud (HTTPS)" {
+  node "Auth" {
+    component "GoTrue + Google OAuth"
+  }
+  node "API (PostgREST)" {
+    component "RPC + RLS"
+  }
+  database "PostgreSQL" as PG
+  node "Storage" {
+    component "Buckets públicos: avatars, business-logos"
+    component "Buckets privados: courier-qr, delivery-evidence"
+  }
+}
+
+node "Google" {
+  component "OAuth 2.0"
+}
+
+node "OpenStreetMap" {
+  component "Servidor de teselas"
+}
+
+APK --> "GoTrue + Google OAuth" : HTTPS
+APK --> "RPC + RLS" : HTTPS (clave publishable)
+APK --> "Buckets públicos: avatars, business-logos" : HTTPS
+APK --> "Servidor de teselas" : HTTPS
+"GoTrue + Google OAuth" --> "OAuth 2.0"
+"RPC + RLS" --> PG
+@enduml

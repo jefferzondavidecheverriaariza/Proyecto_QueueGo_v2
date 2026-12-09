@@ -1,0 +1,68 @@
+@startuml casos_de_uso
+left to right direction
+skinparam packageStyle rectangle
+title QueueGo - Casos de uso
+
+actor Cliente
+actor Negocio
+actor Repartidor
+actor Central
+actor "Supabase Auth\n(Google OAuth)" as Auth <<sistema>>
+
+rectangle "QueueGo (app móvil)" {
+  usecase "Registrarse / Iniciar sesión" as UC1
+  usecase "Iniciar sesión con Google" as UC2
+  usecase "Recuperar contraseña" as UC3
+  usecase "Gestionar perfil, direcciones\ny métodos de pago" as UC4
+  usecase "Solicitar servicio\n(precio automático)" as UC5
+  usecase "Consultar actividad e historial" as UC6
+  usecase "Seguir servicio\n(estado, mapa, código)" as UC7
+  usecase "Cancelar servicio" as UC8
+  usecase "Ver reportes y gasto mensual" as UC9
+  usecase "Activar disponibilidad (GPS)" as UC10
+  usecase "Pagar / reportar pase diario" as UC11
+  usecase "Aceptar y ejecutar servicio\n(recoger, en camino, entregar)" as UC12
+  usecase "Confirmar entrega\n(código + fotografía)" as UC13
+  usecase "Registrar QR de pago" as UC14
+  usecase "Aprobar / rechazar negocios\ny repartidores" as UC15
+  usecase "Supervisar servicios y\nasignaciones automáticas" as UC16
+  usecase "Configurar tarifas y pase diario" as UC17
+  usecase "Verificar pago del pase" as UC18
+  usecase "Gestionar incidencias" as UC19
+  usecase "Asignar repartidor\n(automático)" as UC20
+}
+
+Cliente --> UC1
+Cliente --> UC2
+Cliente --> UC3
+Cliente --> UC4
+Cliente --> UC5
+Cliente --> UC6
+Cliente --> UC7
+Cliente --> UC8
+
+Negocio --> UC1
+Negocio --> UC4
+Negocio --> UC5
+Negocio --> UC6
+Negocio --> UC7
+Negocio --> UC9
+
+Repartidor --> UC1
+Repartidor --> UC10
+Repartidor --> UC11
+Repartidor --> UC12
+Repartidor --> UC13
+Repartidor --> UC14
+
+Central --> UC15
+Central --> UC16
+Central --> UC17
+Central --> UC18
+Central --> UC19
+
+UC2 ..> Auth : <<include>>
+UC5 ..> UC20 : <<include>>
+UC12 ..> UC13 : <<include>>
+UC1 ..> Auth : <<include>>
+@enduml

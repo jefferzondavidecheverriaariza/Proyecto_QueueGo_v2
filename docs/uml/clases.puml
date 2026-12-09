@@ -1,0 +1,193 @@
+@startuml clases
+skinparam classAttributeIconSize 0
+title QueueGo - Diagrama de clases (arquitectura implementada)
+
+package "screens (UI)" {
+  class AuthGate
+  class RoleRouter
+  class ClientDashboard
+  class BusinessDashboard
+  class CourierDashboard
+  class CentralDashboard
+  class RequestServiceScreen
+  class ServiceTrackingScreen
+}
+
+package "patterns.structural.facade" {
+  class QueueGoFacade {
+    +signIn()
+    +register()
+    +submitServiceRequest()
+    +quote()
+    +trackingInfo()
+    +addresses() / paymentMethods()
+  }
+  class CourierFacade {
+    +dashboard()
+    +setAvailability()
+    +confirmDelivery()
+    +saveQr()
+  }
+  class BusinessFacade {
+    +report()
+    +changeLogo()
+  }
+  class CentralFacade {
+    +stats()
+    +setVerification()
+    +updateDeliveryService()
+  }
+}
+
+package "repositories (abstracciones - DIP)" {
+  interface AuthRepository
+  interface ProfileRepository
+  interface AddressRepository
+  interface PaymentMethodRepository
+  interface NotificationRepository
+  interface StorageRepository
+  interface ServiceRequestRepository
+  interface CourierRepository
+  interface BusinessRepository
+  interface CentralRepository
+}
+
+package "repositories (implementaciones Supabase)" {
+  class SupabaseAuthRepository
+  class SupabaseProfileRepository
+  class SupabaseServiceRequestRepository
+  class SupabaseCourierRepository
+  class SupabaseCentralRepository
+  class SupabaseBusinessRepository
+  class SupabaseStorageRepository
+}
+
+package "patterns.structural.adapter" {
+  abstract class "ModelAdapter<T>" as ModelAdapter {
+    +fromMap(Map): T
+    +fromList(Object): List<T>
+  }
+  class ProfileAdapter
+  class DeliveryServiceAdapter
+  class ServiceRequestAdapter
+  class CourierDashboardAdapter
+  class TrackingInfoAdapter
+}
+
+package "patterns.behavioral.strategy" {
+  interface PricingStrategy {
+    +calculate(): PriceQuote
+  }
+  class FixedPriceStrategy
+  class DistancePriceStrategy
+  class TimedPriceStrategy
+  class PricingStrategySelector
+}
+
+package "patterns.creational" {
+  abstract class ServiceTypeCreator {
+    +create(DeliveryService): ServiceType
+  }
+  class PickupDeliveryCreator
+  class MessagingCreator
+  class BillPaymentCreator
+  class DepositCreator
+  class PurchaseCreator
+  class ServiceTypeFactory
+
+  abstract class RoleUiFactory {
+    +createNavigation()
+    +createWelcome()
+  }
+  class ClientUiFactory
+  class BusinessUiFactory
+  class CourierUiFactory
+  class CentralUiFactory
+}
+
+package "patterns.behavioral.observer" {
+  class ServiceStatusSubject {
+    +attach()
+    +detach()
+    +publish()
+  }
+  interface ServiceStatusObserver
+  class CallbackStatusObserver
+  class InAppNotificationObserver
+  class ServiceStatusWatcher
+}
+
+class ServiceLocator {
+  +facade
+  +courier
+  +business
+  +central
+}
+
+AuthGate --> RoleRouter
+RoleRouter --> ClientDashboard
+RoleRouter --> BusinessDashboard
+RoleRouter --> CourierDashboard
+RoleRouter --> CentralDashboard
+RequestServiceScreen ..> QueueGoFacade
+ServiceTrackingScreen ..> QueueGoFacade
+CourierDashboard ..> CourierFacade
+BusinessDashboard ..> BusinessFacade
+CentralDashboard ..> CentralFacade
+
+QueueGoFacade o-- AuthRepository
+QueueGoFacade o-- ProfileRepository
+QueueGoFacade o-- AddressRepository
+QueueGoFacade o-- PaymentMethodRepository
+QueueGoFacade o-- NotificationRepository
+QueueGoFacade o-- StorageRepository
+QueueGoFacade o-- ServiceRequestRepository
+QueueGoFacade ..> PricingStrategySelector
+CourierFacade o-- CourierRepository
+BusinessFacade o-- BusinessRepository
+CentralFacade o-- CentralRepository
+
+SupabaseAuthRepository ..|> AuthRepository
+SupabaseProfileRepository ..|> ProfileRepository
+SupabaseServiceRequestRepository ..|> ServiceRequestRepository
+SupabaseCourierRepository ..|> CourierRepository
+SupabaseCentralRepository ..|> CentralRepository
+SupabaseBusinessRepository ..|> BusinessRepository
+SupabaseStorageRepository ..|> StorageRepository
+SupabaseProfileRepository ..> ProfileAdapter
+SupabaseServiceRequestRepository ..> ServiceRequestAdapter
+SupabaseCourierRepository ..> CourierDashboardAdapter
+
+ProfileAdapter --|> ModelAdapter
+DeliveryServiceAdapter --|> ModelAdapter
+ServiceRequestAdapter --|> ModelAdapter
+CourierDashboardAdapter --|> ModelAdapter
+TrackingInfoAdapter --|> ModelAdapter
+
+FixedPriceStrategy ..|> PricingStrategy
+DistancePriceStrategy ..|> PricingStrategy
+TimedPriceStrategy ..|> PricingStrategy
+PricingStrategySelector ..> PricingStrategy
+
+PickupDeliveryCreator --|> ServiceTypeCreator
+MessagingCreator --|> ServiceTypeCreator
+BillPaymentCreator --|> ServiceTypeCreator
+DepositCreator --|> ServiceTypeCreator
+PurchaseCreator --|> ServiceTypeCreator
+ServiceTypeFactory ..> ServiceTypeCreator
+
+ClientUiFactory --|> RoleUiFactory
+BusinessUiFactory --|> RoleUiFactory
+CourierUiFactory --|> RoleUiFactory
+CentralUiFactory --|> RoleUiFactory
+
+CallbackStatusObserver ..|> ServiceStatusObserver
+InAppNotificationObserver ..|> ServiceStatusObserver
+ServiceStatusSubject o-- ServiceStatusObserver
+ServiceStatusWatcher --> ServiceStatusSubject
+
+ServiceLocator --> QueueGoFacade
+ServiceLocator --> CourierFacade
+ServiceLocator --> BusinessFacade
+ServiceLocator --> CentralFacade
+@enduml
